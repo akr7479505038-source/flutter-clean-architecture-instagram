@@ -17,17 +17,6 @@ subprojects {
     project.layout.buildDirectory.value(newSubprojectBuildDir)
 }
 subprojects {
-    afterEvaluate { subproject ->
-        subproject.extensions.findByName("android")?.let { androidExtension ->
-            val compileSdkSetter =
-                androidExtension.javaClass.methods.firstOrNull {
-                    it.name == "setCompileSdk" && it.parameterCount == 1
-                } ?: error("Android extension in ${subproject.name} does not expose compileSdk")
-            compileSdkSetter.invoke(androidExtension, 35)
-        }
-    }
-}
-subprojects {
     project.evaluationDependsOn(":app")
 }
 
