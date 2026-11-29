@@ -31,6 +31,10 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Verify Android Gradle wrapper
+        run: ./gradlew --version
+        working-directory: ${{ github.workspace }}/android
+
       - name: Install Flutter dependencies
         run: flutter pub get
         working-directory: ${{ github.workspace }}
