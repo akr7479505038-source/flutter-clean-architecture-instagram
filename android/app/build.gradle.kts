@@ -10,7 +10,7 @@ plugins {
 
 android {
     namespace = "com.example.instagram"
-    compileSdk = 37
+    compileSdk = 35
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
