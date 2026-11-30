@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
 import 'dart:async';
+
 import 'package:agora_rtc_engine/agora_rtc_engine.dart';
+import 'package:flutter/material.dart';
 import 'package:instagram/core/resources/color_manager.dart';
 import 'package:instagram/core/resources/styles_manager.dart';
+import 'package:instagram/core/utility/app_config.dart';
 import 'package:instagram/core/utility/constant.dart';
-import 'package:instagram/core/utility/private_keys.dart';
 import 'package:instagram/data/models/parent_classes/without_sub_classes/user_personal_info.dart';
 import 'package:instagram/presentation/cubit/callingRooms/calling_rooms_cubit.dart';
 import 'package:instagram/presentation/cubit/firestoreUserInfoCubit/user_info_cubit.dart';
@@ -39,6 +40,7 @@ class CallPageState extends State<CallPage> {
   final _infoStrings = <String>[];
   bool muted = false;
   bool moreThanOne = false;
+  bool _hasAgoraEngine = false;
 
   late RtcEngine _engine;
   late UserPersonalInfo myPersonalInfo;
@@ -50,8 +52,10 @@ class CallPageState extends State<CallPage> {
   }
 
   Future<void> _dispose() async {
+    if (!_hasAgoraEngine) return;
     await _engine.leaveChannel();
     await _engine.release();
+    _hasAgoraEngine = false;
   }
 
   @override
@@ -78,15 +82,13 @@ class CallPageState extends State<CallPage> {
       await permission.request();
 
   /// Create your own app id with agora with "testing mode"
-  /// it's very simple, just go to https://www.agora.io/en/ and create your own project and get your own app id in [agoraAppId]
+  /// Configure the Agora app ID with the AGORA_APP_ID Dart define.
   /// Again, don't make it with secure mode ,You will lose the creation of several channels.
   /// Make it with "testing mode"
   Future<void> initialize() async {
-    if (agoraAppId.isEmpty) {
+    if (AppConfig.agoraAppId.isEmpty) {
       setState(() {
-        _infoStrings.add(
-          'APP_ID missing, please provide your APP_ID in settings.dart',
-        );
+        _infoStrings.add('AGORA_APP_ID is not configured.');
         _infoStrings.add('Agora Engine is not starting');
       });
       return;
@@ -114,9 +116,10 @@ class CallPageState extends State<CallPage> {
   /// Create agora sdk instance and initialize
   Future<void> _initAgoraRtcEngine() async {
     _engine = createAgoraRtcEngine();
+    _hasAgoraEngine = true;
     await _engine.initialize(
       const RtcEngineContext(
-        appId: agoraAppId,
+        appId: AppConfig.agoraAppId,
         channelProfile: ChannelProfileType.channelProfileLiveBroadcasting,
       ),
     );

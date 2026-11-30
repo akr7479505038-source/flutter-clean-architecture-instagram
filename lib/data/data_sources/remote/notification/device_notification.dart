@@ -1,12 +1,11 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
 // ignore: depend_on_referenced_packages
 import 'package:http/http.dart' as http;
 
+import 'package:instagram/core/utility/app_config.dart';
 import 'package:instagram/data/models/child_classes/notification.dart';
 import 'package:instagram/data/models/parent_classes/without_sub_classes/push_notification.dart';
-import 'package:instagram/core/utility/private_keys.dart';
 
 class DeviceNotification {
   static Future<void> pushNotification(
@@ -37,24 +36,25 @@ class DeviceNotification {
 
   static Future<void> sendPopupNotification(
       {required PushNotification pushNotification}) async {
-    try {
-      try {
-        await http.post(
-          Uri.parse('https://fcm.googleapis.com/fcm/send'),
-          headers: <String, String>{
-            'Content-Type': 'application/json',
+    if (AppConfig.notificationKey.isEmpty) {
+      throw StateError(
+        'FCM notification credentials are not configured. '
+        'Send push notifications through a trusted backend.',
+      );
+    }
 
-            /// conect with cloud messaging and get server key from project settings here
-            /// replace the points with your key  "key=...." and set it in [notificationKey]
-            'Authorization': notificationKey,
-          },
-          body: jsonEncode(pushNotification.toMap()),
-        );
-      } catch (e, s) {
-        if (kDebugMode) print(s);
-      }
-    } catch (e) {
-      return Future.error("Error with push notification");
+    final response = await http.post(
+      Uri.parse('https://fcm.googleapis.com/fcm/send'),
+      headers: <String, String>{
+        'Content-Type': 'application/json',
+        'Authorization': AppConfig.notificationKey,
+      },
+      body: jsonEncode(pushNotification.toMap()),
+    );
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw StateError(
+        'FCM notification request failed with HTTP ${response.statusCode}.',
+      );
     }
   }
 }
