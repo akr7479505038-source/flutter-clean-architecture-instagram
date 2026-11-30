@@ -48,6 +48,46 @@ jobs:
         run: flutter pub get
         working-directory: ${{ github.workspace }}
 
+      - name: Configure Firebase Android app
+        env:
+          FIREBASE_GOOGLE_SERVICES_JSON: ${{ secrets.FIREBASE_GOOGLE_SERVICES_JSON }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          raw = os.environ.get("FIREBASE_GOOGLE_SERVICES_JSON", "")
+          if not raw.strip():
+              raise SystemExit(
+                  "::error::Missing FIREBASE_GOOGLE_SERVICES_JSON. Add the complete "
+                  "android/app/google-services.json contents as a GitHub Actions "
+                  "repository secret; see README.md."
+              )
+
+          try:
+              config = json.loads(raw)
+          except json.JSONDecodeError as error:
+              raise SystemExit(
+                  "::error::FIREBASE_GOOGLE_SERVICES_JSON must contain valid "
+                  f"google-services.json JSON (line {error.lineno}, "
+                  f"column {error.colno})."
+              ) from None
+
+          if (
+              not isinstance(config, dict)
+              or not isinstance(config.get("project_info"), dict)
+              or not isinstance(config.get("client"), list)
+              or not config["client"]
+          ):
+              raise SystemExit(
+                  "::error::FIREBASE_GOOGLE_SERVICES_JSON is not a valid "
+                  "Android google-services.json configuration."
+              )
+
+          Path("android/app/google-services.json").write_text(raw, encoding="utf-8")
+          PY
+
       - name: Build Debug APK
         run: flutter build apk --debug
         working-directory: ${{ github.workspace }}

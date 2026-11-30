@@ -12,6 +12,9 @@ Instagram clean architecture using Flutter and Firebase ( frontend & backend ) w
 ### Notes
 * I didn't publish the keys such as messaging, agora, firebase web, or even google-services.json. So follow the steps (3. Setup the app) to add them.
 
+### GitHub Actions Android builds
+The Android workflow needs the Firebase Android configuration at build time. In the repository settings, go to **Settings → Secrets and variables → Actions → New repository secret** and add a secret named `FIREBASE_GOOGLE_SERVICES_JSON`. Set its value to the complete contents of the Firebase-generated `android/app/google-services.json` file (not a path or encoded value). Do not commit this file. The workflow writes it only in the runner workspace and stops with a clear error if the secret is missing or invalid. Pull requests from forks do not receive repository secrets; run the workflow from a trusted branch after configuring the secret.
+
 ## Features
 
 * Support
