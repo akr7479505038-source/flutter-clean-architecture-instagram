@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:instagram/core/resources/strings_manager.dart';
 import 'package:instagram/presentation/pages/register/widgets/register_widgets.dart';
-import 'package:instagram/presentation/widgets/global/custom_elevated_button.dart';
+import 'package:instagram/presentation/widgets/global/custom_widgets/custom_elevated_button.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
