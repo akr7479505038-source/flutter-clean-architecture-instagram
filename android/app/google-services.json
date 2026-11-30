@@ -9,7 +9,7 @@
       "client_info": {
         "mobilesdk_app_id": "1:1009661222633:android:fd0e472310472a887f1a78",
         "android_client_info": {
-          "package_name": "build.gradle.kts"
+          "package_name": "com.example.instagram"
         }
       },
       "oauth_client": [],

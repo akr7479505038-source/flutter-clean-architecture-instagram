@@ -7,6 +7,7 @@ import 'package:instagram/core/resources/strings_manager.dart';
 import 'package:instagram/core/resources/styles_manager.dart';
 import 'package:instagram/core/utility/constant.dart';
 import 'package:instagram/presentation/widgets/global/custom_widgets/custom_text_field.dart';
+import 'package:instagram/presentation/pages/register/sign_up_page.dart';
 
 class RegisterWidgets extends StatefulWidget {
   final TextEditingController emailController;
@@ -218,7 +219,11 @@ class _SignUpPageState extends State<RegisterWidgets> {
     return InkWell(
       onTap: () {
         if (widget.isThatLogIn) {
-          Get.snackbar("", "Sign up is temporarily unavailable.");
+          Get.to(
+            const SignUpPage(),
+            preventDuplicates: true,
+            duration: const Duration(milliseconds: 0),
+          );
         } else {
           Get.back();
         }

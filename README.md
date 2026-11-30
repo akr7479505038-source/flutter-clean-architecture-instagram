@@ -1,6 +1,6 @@
 # flutter-clean-architecture-instagram
 
-Instagram clean architecture using Flutter, with its current app flow temporarily limited to the Login screen.
+Instagram clean architecture using Flutter and Firebase.
 
 ## 🚀 My Next Big Project 
 [Algorithm Visualizer](https://github.com/AhmedAbdoElhawary/flutter-algorithm-visualizer)
@@ -10,7 +10,8 @@ Instagram clean architecture using Flutter, with its current app flow temporaril
 - <a href="https://www.linkedin.com/in/ahmedabdoelhawary"><img src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/linked-in-alt.svg" width="40"></a>
 
 ### Notes
-* Remote authentication and data services are temporarily disabled. The Login screen remains available without authentication.
+* Email/password login and registration use Firebase Authentication. Enable the Email/Password provider in the Firebase console.
+* Android builds use the committed `android/app/google-services.json` file. GitHub Actions does not require a separate Firebase secret.
 
 ## Features
 
