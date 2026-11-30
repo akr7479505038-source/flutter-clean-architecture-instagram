@@ -1,10 +1,7 @@
 plugins {
     id("com.android.application")
-    // START: FlutterFire Configuration
     id("com.google.gms.google-services")
     id("com.google.firebase.crashlytics")
-    // END: FlutterFire Configuration
-    // The Flutter Gradle Plugin must be applied after the Android Gradle plugin.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
@@ -50,16 +47,6 @@ flutter {
 
 
 dependencies {
-
-    implementation(platform("com.google.firebase:firebase-bom:34.9.0"))
-
-    implementation("com.google.firebase:firebase-analytics-ktx:22.1.0")
-    implementation("com.google.firebase:firebase-messaging")
-    implementation("com.google.firebase:firebase-auth")
-    implementation("com.google.firebase:firebase-firestore")
-    implementation("com.google.firebase:firebase-crashlytics")
-
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
-
     implementation("androidx.multidex:multidex:2.0.1")
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }

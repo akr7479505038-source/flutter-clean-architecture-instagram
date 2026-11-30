@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1009661222633",
+    "project_id": "social-5088c",
+    "storage_bucket": "social-5088c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1009661222633:android:fd0e472310472a887f1a78",
+        "android_client_info": {
+          "package_name": "com.example.instagram"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDMLtY5TaUtUQdYkR1yQHn0GlQevwGzwHU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -10,7 +10,6 @@ import 'package:instagram/core/translations/app_lang.dart';
 import 'package:instagram/core/translations/translations.dart';
 import 'package:instagram/core/utility/constant.dart';
 import 'package:instagram/presentation/pages/register/login_page.dart';
-import 'package:instagram/presentation/pages/register/widgets/get_my_user_info.dart';
 import 'package:instagram/presentation/widgets/global/others/multi_bloc_provider.dart';
 
 class MyApp extends StatelessWidget {
@@ -52,11 +51,8 @@ class MyApp extends StatelessWidget {
 }
 
 Future<Widget> screenFunction() async {
-  String? myId = await initializeDefaultValues();
-
-  return myId == null
-      ? const LoginPage()
-      : GetMyPersonalInfo(myPersonalId: myId);
+  await initializeDefaultValues();
+  return const LoginPage();
 }
 
 void _defineThePlatform(BuildContext context) {

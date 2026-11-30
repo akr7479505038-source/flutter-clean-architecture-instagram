@@ -1,5 +1,3 @@
-import 'dart:async';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -8,9 +6,8 @@ import 'package:instagram/core/resources/color_manager.dart';
 import 'package:instagram/core/resources/strings_manager.dart';
 import 'package:instagram/core/resources/styles_manager.dart';
 import 'package:instagram/core/utility/constant.dart';
-import 'package:instagram/presentation/cubit/firebaseAuthCubit/firebase_auth_cubit.dart';
-import 'package:instagram/presentation/pages/register/sign_up_page.dart';
 import 'package:instagram/presentation/widgets/global/custom_widgets/custom_text_field.dart';
+import 'package:instagram/presentation/pages/register/sign_up_page.dart';
 
 class RegisterWidgets extends StatefulWidget {
   final TextEditingController emailController;
@@ -261,36 +258,28 @@ class _EmailTextFields extends StatefulWidget {
 
 class _EmailTextFieldsState extends State<_EmailTextFields> {
   String? errorMassage;
-  Timer? _emailDebounce;
+  late final VoidCallback _controllerListener;
 
   @override
   void initState() {
-    widget.controller.addListener(() {
-      if (widget.controller.text.isNotEmpty) {
-        errorMassage = _validateEmail();
-      } else {
-        errorMassage = null;
-      }
-      if (!widget.isThatLogin) _checkEmailExisting();
-    });
-
     super.initState();
-  }
-
-  /// the listener fires on every character, one query per keystroke is too much
-  void _checkEmailExisting() {
-    _emailDebounce?.cancel();
-    _emailDebounce = Timer(const Duration(milliseconds: 500), () {
+    _controllerListener = () {
       if (!mounted) return;
-      FirebaseAuthCubit.get(
-        context,
-      ).isThisEmailToken(email: widget.controller.text);
-    });
+      if (widget.controller.text.isNotEmpty) {
+        setState(() => errorMassage = _validateEmail());
+      } else {
+        setState(() {
+          errorMassage = null;
+          widget.validate?.value = false;
+        });
+      }
+    };
+    widget.controller.addListener(_controllerListener);
   }
 
   @override
   void dispose() {
-    _emailDebounce?.cancel();
+    widget.controller.removeListener(_controllerListener);
     super.dispose();
   }
 
@@ -301,51 +290,31 @@ class _EmailTextFieldsState extends State<_EmailTextFields> {
       child: SizedBox(
         height: isThatMobile ? null : 37,
         width: double.infinity,
-        child: BlocConsumer<FirebaseAuthCubit, FirebaseAuthCubitState>(
-          listenWhen: (previous, current) =>
-              previous != current && current is CubitEmailVerificationLoaded,
-          listener: (context, state) {
-            if (!widget.isThatLogin) {
-              if (state is CubitEmailVerificationLoaded &&
-                  state.isThisEmailToken) {
-                errorMassage = "This email already exists.";
-                widget.validate?.value = false;
-              } else {
-                errorMassage = null;
-                widget.validate?.value = true;
-              }
-            }
-          },
-          buildWhen: (previous, current) =>
-              previous != current && current is CubitEmailVerificationLoaded,
-          builder: (context, state) {
-            return TextFormField(
-              controller: widget.controller,
-              cursorColor: ColorManager.teal,
-              style: getNormalStyle(
-                color: Theme.of(context).focusColor,
-                fontSize: 15,
-              ),
-              decoration: InputDecoration(
-                hintText: widget.hint,
-                hintStyle: isThatMobile
-                    ? getNormalStyle(
-                        color: Theme.of(context).tabBarTheme.indicatorColor!,
-                      )
-                    : getNormalStyle(color: ColorManager.black54, fontSize: 12),
-                fillColor: const Color.fromARGB(48, 232, 232, 232),
-                filled: true,
-                focusedBorder: outlineInputBorder(),
-                enabledBorder: outlineInputBorder(),
-                errorStyle: getNormalStyle(color: ColorManager.red),
-                errorText: isThatMobile ? errorMassage : null,
-                contentPadding: EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: isThatMobile ? 15 : 5,
-                ),
-              ),
-            );
-          },
+        child: TextFormField(
+          controller: widget.controller,
+          cursorColor: ColorManager.teal,
+          style: getNormalStyle(
+            color: Theme.of(context).focusColor,
+            fontSize: 15,
+          ),
+          decoration: InputDecoration(
+            hintText: widget.hint,
+            hintStyle: isThatMobile
+                ? getNormalStyle(
+                    color: Theme.of(context).tabBarTheme.indicatorColor!,
+                  )
+                : getNormalStyle(color: ColorManager.black54, fontSize: 12),
+            fillColor: const Color.fromARGB(48, 232, 232, 232),
+            filled: true,
+            focusedBorder: outlineInputBorder(),
+            enabledBorder: outlineInputBorder(),
+            errorStyle: getNormalStyle(color: ColorManager.red),
+            errorText: isThatMobile ? errorMassage : null,
+            contentPadding: EdgeInsets.symmetric(
+              horizontal: 10,
+              vertical: isThatMobile ? 15 : 5,
+            ),
+          ),
         ),
       ),
     );
@@ -353,10 +322,10 @@ class _EmailTextFieldsState extends State<_EmailTextFields> {
 
   String? _validateEmail() {
     if (!widget.controller.text.isEmail) {
-      setState(() => widget.validate!.value = false);
+      widget.validate?.value = false;
       return 'Please make sure your email address is valid';
     } else {
-      setState(() => widget.validate!.value = true);
+      widget.validate?.value = true;
       return null;
     }
   }
